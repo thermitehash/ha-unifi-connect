@@ -1,8 +1,10 @@
 {
   "config": {
+    "flow_title": "{name} ({host})",
     "step": {
       "user": {
         "title": "Connect to UniFi Controller",
+        "description": "Sign in with a local-only UniFi OS account that has UniFi Connect Full Management and no 2FA.",
         "data": {
           "host": "Host",
           "username": "Username",
@@ -14,6 +16,9 @@
     },
     "error": {
       "cannot_connect": "Unable to connect or log in. Verify your host and credentials."
+    },
+    "abort": {
+      "already_configured": "This UniFi console is already configured."
     }
   }
 }

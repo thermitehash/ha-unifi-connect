@@ -5,7 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, is_display, ACTION_REFRESH_WEBSITE
+from .const import DOMAIN, is_display, supports
 from .entity import UnifiConnectEntity
 from .hub import UnifiConnectHub
 
@@ -20,7 +20,7 @@ async def async_setup_entry(
     entities: list[ButtonEntity] = []
 
     for device in hub.coordinator.data or []:
-        if is_display(device):
+        if is_display(device) and supports(device, "refresh_website"):
             entities.append(ReloadWebButton(hub, device))
 
     async_add_entities(entities)
@@ -33,7 +33,5 @@ class ReloadWebButton(UnifiConnectEntity, ButtonEntity):
         super().__init__(hub, device, "Reload Web Page", "reload_web")
 
     async def async_press(self) -> None:
-        await self._hub.api.perform_action(
-            self._device_id, ACTION_REFRESH_WEBSITE, "refresh_website"
-        )
+        await self._perform("refresh_website")
         await self.coordinator.async_request_refresh()

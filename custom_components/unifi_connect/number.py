@@ -5,7 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, is_display, ACTION_BRIGHTNESS, ACTION_VOLUME
+from .const import DOMAIN, is_display, supports
 from .entity import UnifiConnectEntity
 from .hub import UnifiConnectHub
 
@@ -17,7 +17,6 @@ NUMBER_ENTITIES = [
         "shadow_key": "brightness",
         "name_suffix": "Brightness",
         "unique_suffix": "brightness",
-        "action_id": ACTION_BRIGHTNESS,
         "action_name": "brightness",
         "default_min": 0,
         "default_max": 255,
@@ -27,7 +26,6 @@ NUMBER_ENTITIES = [
         "shadow_key": "volume",
         "name_suffix": "Volume",
         "unique_suffix": "volume",
-        "action_id": ACTION_VOLUME,
         "action_name": "volume",
         "default_min": 0,
         "default_max": 40,
@@ -48,7 +46,9 @@ async def async_setup_entry(
 
         features = device.get("featureFlags", {})
         for config in NUMBER_ENTITIES:
-            if config["feature_key"] in features:
+            if config["feature_key"] in features and supports(
+                device, config["action_name"]
+            ):
                 entities.append(DisplayNumberSlider(hub, device, config))
 
     async_add_entities(entities)
@@ -60,7 +60,6 @@ class DisplayNumberSlider(UnifiConnectEntity, NumberEntity):
     def __init__(self, hub: UnifiConnectHub, device: dict, config: dict):
         super().__init__(hub, device, config["name_suffix"], config["unique_suffix"])
         self._shadow_key = config["shadow_key"]
-        self._action_id = config["action_id"]
         self._action_name = config["action_name"]
 
         feature_range = device.get("featureFlags", {}).get(config["feature_key"], {})
@@ -74,10 +73,5 @@ class DisplayNumberSlider(UnifiConnectEntity, NumberEntity):
         return self._get_shadow().get(self._shadow_key, 0)
 
     async def async_set_native_value(self, value: float):
-        await self._hub.api.perform_action(
-            self._device_id,
-            self._action_id,
-            self._action_name,
-            {"value": int(value)},
-        )
+        await self._perform(self._action_name, {"value": int(value)})
         await self.coordinator.async_request_refresh()

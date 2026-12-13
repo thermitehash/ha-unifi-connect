@@ -20,7 +20,14 @@ You must create a **local-only** UniFi OS account:
 4. Grant **Full Management** access to UniFi Connect.
 5. Use these credentials when configuring the integration.
 
+## Discovery
+
+UniFi Dream Machine consoles (UDM, UDM Pro, UDM SE, UDM Pro Max) are discovered automatically over SSDP: look under **Settings > Devices & services > Discovered**, tap **Add**, and enter the local account. The host is filled in for you. Other consoles: add the integration manually.
+
 ## Supported Entities
+
+Each display reports which actions it supports; only the matching entities are created (for example, a display without web mode gets no Web URL field).
+
 
 | Platform | Entity | Description |
 |----------|--------|-------------|

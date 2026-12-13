@@ -5,7 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, is_display, ACTION_MODE_SWITCH, ACTION_LAUNCH_APP
+from .const import DOMAIN, is_display, supports
 from .entity import UnifiConnectEntity
 from .hub import UnifiConnectHub
 
@@ -24,10 +24,10 @@ async def async_setup_entry(
             continue
 
         features = device.get("featureFlags", {})
-        if "mode" in features:
+        if "mode" in features and supports(device, "switch"):
             entities.append(DisplayModeSelect(hub, device))
 
-        if "appList" in device.get("shadow", {}):
+        if "appList" in device.get("shadow", {}) and supports(device, "launch_app"):
             entities.append(AppSelect(hub, device))
 
     async_add_entities(entities)
@@ -47,12 +47,7 @@ class DisplayModeSelect(UnifiConnectEntity, SelectEntity):
         return self._get_shadow().get("mode", "web")
 
     async def async_select_option(self, option: str):
-        await self._hub.api.perform_action(
-            self._device_id,
-            ACTION_MODE_SWITCH,
-            "switch",
-            {"mode": option},
-        )
+        await self._perform("switch", {"mode": option})
         await self.coordinator.async_request_refresh()
 
 
@@ -76,10 +71,5 @@ class AppSelect(UnifiConnectEntity, SelectEntity):
         return None
 
     async def async_select_option(self, option: str):
-        await self._hub.api.perform_action(
-            self._device_id,
-            ACTION_LAUNCH_APP,
-            "launch_app",
-            {"packageName": option},
-        )
+        await self._perform("launch_app", {"packageName": option})
         await self.coordinator.async_request_refresh()

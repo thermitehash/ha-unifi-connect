@@ -44,3 +44,74 @@ ACTION_DISABLE_SLEEP = "b2c11736-50cc-4aa9-926a-feab64322bfb"
 ACTION_ENABLE_AUTO_SLEEP = "4b723196-e4d7-4b64-935b-07efc34b9b2f"
 ACTION_DISABLE_AUTO_SLEEP = "2cd90d8a-edff-4fe8-b941-130d6b0a3f02"
 ACTION_LOAD_WEBSITE = "2d047a97-9882-43f0-b953-88309c0669a8"
+
+
+# Fallback action IDs by name, used only when a device does not report its own
+# supportedActions (older firmware). Names match the Connect API action names.
+KNOWN_ACTION_IDS: dict[str, str] = {
+    "refresh_website": ACTION_REFRESH_WEBSITE,
+    "brightness": ACTION_BRIGHTNESS,
+    "volume": ACTION_VOLUME,
+    "switch": ACTION_MODE_SWITCH,
+    "launch_app": ACTION_LAUNCH_APP,
+    "display_on": ACTION_DISPLAY_ON,
+    "display_off": ACTION_DISPLAY_OFF,
+    "enable_auto_rotate": ACTION_ENABLE_AUTO_ROTATE,
+    "disable_auto_rotate": ACTION_DISABLE_AUTO_ROTATE,
+    "enable_auto_reload": ACTION_ENABLE_AUTO_RELOAD,
+    "disable_auto_reload": ACTION_DISABLE_AUTO_RELOAD,
+    "enable_sleep": ACTION_ENABLE_SLEEP,
+    "disable_sleep": ACTION_DISABLE_SLEEP,
+    "enable_memorize_playlist": ACTION_ENABLE_AUTO_SLEEP,
+    "disable_memorize_playlist": ACTION_DISABLE_AUTO_SLEEP,
+    "load_website": ACTION_LOAD_WEBSITE,
+}
+
+
+def _find_supported_list(device: dict) -> list | None:
+    """Return the device's supportedActions list, wherever firmware puts it."""
+    candidates = [device]
+    for key in ("type", "typeFK"):
+        info = device.get(key)
+        if isinstance(info, dict):
+            category = info.get("category")
+            if isinstance(category, dict):
+                candidates.append(category)
+            candidates.append(info)
+    flags = device.get("featureFlags")
+    if isinstance(flags, dict):
+        candidates.append(flags)
+    for candidate in candidates:
+        supported = candidate.get("supportedActions")
+        if isinstance(supported, list) and supported:
+            return supported
+    return None
+
+
+def supported_actions(device: dict) -> dict[str, str] | None:
+    """Map action name -> action UUID as the device reports it.
+
+    Returns None when the device reports no supportedActions at all; callers
+    then fall back to KNOWN_ACTION_IDS.
+    """
+    supported = _find_supported_list(device)
+    if supported is None:
+        return None
+    actions: dict[str, str] = {}
+    for action in supported:
+        if isinstance(action, dict) and action.get("name") and action.get("id"):
+            actions[action["name"]] = action["id"]
+    return actions or None
+
+
+def action_id(device: dict, name: str) -> str | None:
+    """UUID to send for action `name` on this device, or None if unsupported."""
+    actions = supported_actions(device)
+    if actions is None:
+        return KNOWN_ACTION_IDS.get(name)
+    return actions.get(name)
+
+
+def supports(device: dict, *names: str) -> bool:
+    """True when the device supports every named action."""
+    return all(action_id(device, name) for name in names)
