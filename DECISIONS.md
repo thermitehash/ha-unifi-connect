@@ -17,3 +17,9 @@
 - Action UUIDs differ between models (the Display 13" rejected the SE 21's display_off UUID with HTTP 400), so actions are sent with the device's own UUID, looked up by name.
 - An entity is created only if every action it needs is supported. When a device reports no supportedActions at all, the old hardcoded SE 21 UUIDs are used and every entity is created, as before.
 - Existing entity unique IDs are unchanged. Entities for unsupported actions stop being created; their old registry rows show as unavailable and can be deleted from the device page.
+
+## 2026-12-13: v1.3.0, local media through a media player
+- Heather asked to point the display at local media without finding paths. A media_player entity gives HA's own media browser as the picker (Media panel, media cards, automations' Play media).
+- Playback = the display's load_website action with a signed absolute HA URL (async_process_play_media_url), so it works without auth on the display. Browsing is filtered to image/video/audio.
+- Stop = `switch` to mode `app` (the Display 13" returns to the HA app). Turn on/off and volume reuse display_on/off and volume, gated on supportedActions.
+- Evidence the 13" shows web pages: after a test load_website, its mode left the advertised list (select read unknown) until switched back to app.

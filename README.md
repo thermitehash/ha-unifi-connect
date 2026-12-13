@@ -24,6 +24,10 @@ You must create a **local-only** UniFi OS account:
 
 UniFi Dream Machine consoles (UDM, UDM Pro, UDM SE, UDM Pro Max) are discovered automatically over SSDP: look under **Settings > Devices & services > Discovered**, tap **Add**, and enter the local account. The host is filled in for you. Other consoles: add the integration manually.
 
+## Show local media
+
+Each display that supports web pages gets a **Media** player. Open it (or the Media panel) and tap **Browse media** to pick a photo, video or audio file from Home Assistant's media folders; the display opens it. **Stop** goes back to the display's app.
+
 ## Supported Entities
 
 Each display reports which actions it supports; only the matching entities are created (for example, a display without web mode gets no Web URL field).

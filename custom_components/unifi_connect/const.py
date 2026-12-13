@@ -14,7 +14,14 @@ CONF_CONTROLLER_TYPE = "controller_type"
 CONTROLLER_UDMP = "Unifi Dream Machine (inc Pro)"
 CONTROLLER_OTHER = "Other Unifi Controllers"
 
-PLATFORMS = [Platform.SWITCH, Platform.SELECT, Platform.NUMBER, Platform.TEXT, Platform.BUTTON]
+PLATFORMS = [
+    Platform.SWITCH,
+    Platform.SELECT,
+    Platform.NUMBER,
+    Platform.TEXT,
+    Platform.BUTTON,
+    Platform.MEDIA_PLAYER,
+]
 
 DEVICE_PLATFORM_SE21 = "UC-Display-SE-21"
 # Every UniFi Connect display model (SE 21, 13", 21", 27", ...) reports a
