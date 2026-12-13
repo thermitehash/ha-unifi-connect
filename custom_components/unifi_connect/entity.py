@@ -1,7 +1,11 @@
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN
+import logging
+
+from .const import DOMAIN, action_id
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class UnifiConnectEntity(CoordinatorEntity):
@@ -29,3 +33,21 @@ class UnifiConnectEntity(CoordinatorEntity):
             if d["id"] == self._device_id:
                 return d.get("shadow", {})
         return {}
+
+    def _get_device(self) -> dict:
+        for d in self.coordinator.data or []:
+            if d["id"] == self._device_id:
+                return d
+        return {}
+
+    async def _perform(self, action_name: str, args: dict | None = None) -> bool:
+        """Send an action using the UUID this device reports for it."""
+        uuid = action_id(self._get_device(), action_name)
+        if uuid is None:
+            _LOGGER.warning(
+                "%s does not support action %s", self._device_id, action_name
+            )
+            return False
+        return await self._hub.api.perform_action(
+            self._device_id, uuid, action_name, args
+        )

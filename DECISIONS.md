@@ -11,3 +11,9 @@
 - Discovery fills in the host only. Credentials can't be discovered: the user still enters a local-only account.
 - Unique ID = console serial number (or UDN) from SSDP; entries made before v1.2.0 are matched by host so the console isn't offered again.
 - Cloud Gateways and other consoles that don't announce these SSDP descriptions are not discovered; manual add still works.
+
+## 2026-12-13: v1.2.0, entities follow each display's supportedActions
+- The Connect API lists `supportedActions` (name + UUID) per device; firmware puts it at the top level, under `type`/`type.category`, `typeFK`, or `featureFlags`. All are checked.
+- Action UUIDs differ between models (the Display 13" rejected the SE 21's display_off UUID with HTTP 400), so actions are sent with the device's own UUID, looked up by name.
+- An entity is created only if every action it needs is supported. When a device reports no supportedActions at all, the old hardcoded SE 21 UUIDs are used and every entity is created, as before.
+- Existing entity unique IDs are unchanged. Entities for unsupported actions stop being created; their old registry rows show as unavailable and can be deleted from the device page.

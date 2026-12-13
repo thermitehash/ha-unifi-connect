@@ -5,7 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, is_display, ACTION_LOAD_WEBSITE
+from .const import DOMAIN, is_display, supports
 from .entity import UnifiConnectEntity
 from .hub import UnifiConnectHub
 
@@ -22,7 +22,9 @@ async def async_setup_entry(
     for device in hub.coordinator.data or []:
         if not is_display(device):
             continue
-        if device.get("shadow", {}).get("currentHomePage") is not None:
+        if device.get("shadow", {}).get(
+            "currentHomePage"
+        ) is not None and supports(device, "load_website"):
             entities.append(DisplayWebUrlText(hub, device))
 
     async_add_entities(entities)
@@ -41,10 +43,5 @@ class DisplayWebUrlText(UnifiConnectEntity, TextEntity):
         return self._get_shadow().get("currentHomePage", "")
 
     async def async_set_value(self, value: str) -> None:
-        await self._hub.api.perform_action(
-            self._device_id,
-            ACTION_LOAD_WEBSITE,
-            "load_website",
-            {"url": value},
-        )
+        await self._perform("load_website", {"url": value})
         await self.coordinator.async_request_refresh()

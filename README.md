@@ -26,6 +26,9 @@ UniFi Dream Machine consoles (UDM, UDM Pro, UDM SE, UDM Pro Max) are discovered 
 
 ## Supported Entities
 
+Each display reports which actions it supports; only the matching entities are created (for example, a display without web mode gets no Web URL field).
+
+
 | Platform | Entity | Description |
 |----------|--------|-------------|
 | Switch | Display Power | Turn the display on/off |
