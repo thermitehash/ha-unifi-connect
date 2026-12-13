@@ -17,6 +17,15 @@ CONTROLLER_OTHER = "Other Unifi Controllers"
 PLATFORMS = [Platform.SWITCH, Platform.SELECT, Platform.NUMBER, Platform.TEXT, Platform.BUTTON]
 
 DEVICE_PLATFORM_SE21 = "UC-Display-SE-21"
+# Every UniFi Connect display model (SE 21, 13", 21", 27", ...) reports a
+# platform starting with this prefix and shares the same action IDs.
+DEVICE_PLATFORM_DISPLAY_PREFIX = "UC-Display"
+
+
+def is_display(device: dict) -> bool:
+    """True when the Connect device is any UniFi Connect display."""
+    platform = (device.get("type") or {}).get("platform") or ""
+    return platform.startswith(DEVICE_PLATFORM_DISPLAY_PREFIX)
 
 # Action IDs for the UniFi Connect API
 ACTION_REFRESH_WEBSITE = "416cef71-50b4-4983-91cc-e6d8dcb82505"

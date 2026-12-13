@@ -1,10 +1,12 @@
 # UniFi Connect for Home Assistant
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![GitHub License](https://img.shields.io/github/license/iamslan/ha-unifi-connect)](LICENSE)
+[![GitHub License](https://img.shields.io/github/license/thermitehash/ha-unifi-connect)](LICENSE)
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.2.5%2B-blue)
 
-A custom [Home Assistant](https://www.home-assistant.io/) integration for **UniFi Connect** display devices, using the local UniFi Connect API. Currently supports the **UniFi Connect Display SE 21**.
+A custom [Home Assistant](https://www.home-assistant.io/) integration for **UniFi Connect** display devices, using the local UniFi Connect API. Supports every **UniFi Connect Display** model (SE 21, 13", 21", 27" and others whose Connect platform starts with `UC-Display`).
+
+> Fork of [iamslan/ha-unifi-connect](https://github.com/iamslan/ha-unifi-connect) (MIT). Upstream v1.0.2 only created entities for the Display SE 21; this fork (v1.1.0+) enables all display models. Tested on a UniFi Connect Display 13".
 
 ## Prerequisites
 

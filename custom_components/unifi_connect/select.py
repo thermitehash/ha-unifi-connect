@@ -5,7 +5,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, DEVICE_PLATFORM_SE21, ACTION_MODE_SWITCH, ACTION_LAUNCH_APP
+from .const import DOMAIN, is_display, ACTION_MODE_SWITCH, ACTION_LAUNCH_APP
 from .entity import UnifiConnectEntity
 from .hub import UnifiConnectHub
 
@@ -20,7 +20,7 @@ async def async_setup_entry(
     entities: list[SelectEntity] = []
 
     for device in hub.coordinator.data or []:
-        if device.get("type", {}).get("platform") != DEVICE_PLATFORM_SE21:
+        if not is_display(device):
             continue
 
         features = device.get("featureFlags", {})
