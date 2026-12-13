@@ -8,7 +8,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     DOMAIN,
-    DEVICE_PLATFORM_SE21,
+    is_display,
     ACTION_DISPLAY_ON,
     ACTION_DISPLAY_OFF,
     ACTION_ENABLE_AUTO_ROTATE,
@@ -73,7 +73,7 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = []
 
     for device in hub.coordinator.data or []:
-        if device.get("type", {}).get("platform") != DEVICE_PLATFORM_SE21:
+        if not is_display(device):
             continue
 
         entities.append(DisplayPowerSwitch(hub, device))
