@@ -43,6 +43,19 @@ class DisplayModeSelect(UnifiConnectEntity, SelectEntity):
         )
 
     @property
+    def options(self) -> list[str]:
+        """Advertised modes, plus the current one if the display reports another.
+
+        A Display 13" lists app/digitalSignage/layout but enters "web" mode after
+        load_website; without this the select would read unknown.
+        """
+        options = list(self._attr_options)
+        current = self._get_shadow().get("mode")
+        if current and current not in options:
+            options.append(current)
+        return options
+
+    @property
     def current_option(self):
         return self._get_shadow().get("mode", "web")
 
